@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { updateProfile, uploadFile } from '../../../api';
 import { useToast } from '../../ui/Toast';
 import { Save, Upload, MapPin, CheckCircle } from 'lucide-react';
+import { getApiErrorMessage, resolveAssetUrl } from '../../../api/client';
 
 const ProfileHeroModule = ({ profile, onUpdated }) => {
   const toast = useToast();
@@ -48,7 +49,7 @@ const ProfileHeroModule = ({ profile, onUpdated }) => {
         toast.success('Avatar image uploaded successfully!');
       }
     } catch (err) {
-      toast.error('Failed to upload image. Please check file format.');
+      toast.error(getApiErrorMessage(err, 'Could not upload this image. Check its format and try again.'));
     } finally {
       setUploadingAvatar(false);
     }
@@ -100,7 +101,7 @@ const ProfileHeroModule = ({ profile, onUpdated }) => {
         </div>
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploadingAvatar || uploadingResume}
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-darkBrown text-warmBeige text-xs font-semibold shadow-sm transition-all disabled:opacity-60 cursor-pointer self-start sm:self-auto"
         >
           <Save className="w-4 h-4" />
@@ -119,7 +120,7 @@ const ProfileHeroModule = ({ profile, onUpdated }) => {
             </h4>
             <div className="relative w-36 h-36 mx-auto rounded-2xl overflow-hidden border-2 border-stone-200 mb-4 bg-stone-100">
               <img
-                src={formData.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop'}
+                src={resolveAssetUrl(formData.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop')}
                 alt="Profile Preview"
                 className="w-full h-full object-cover"
               />
@@ -133,6 +134,7 @@ const ProfileHeroModule = ({ profile, onUpdated }) => {
                   type="file"
                   accept="image/*"
                   onChange={handleAvatarUpload}
+                  disabled={uploadingAvatar}
                   className="hidden"
                 />
               </label>

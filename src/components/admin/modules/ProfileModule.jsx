@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { updateProfile, uploadFile, deleteUploadedFile } from '../../../api';
+import { updateProfile, uploadFile } from '../../../api';
+import { getApiErrorMessage, resolveAssetUrl } from '../../../api/client';
 import { useToast } from '../../ui/Toast';
 import { Save, Upload, Trash2, MapPin, CheckCircle, Mail, Phone, MessageSquare, User, Eye } from 'lucide-react';
 
@@ -43,7 +44,7 @@ const ProfileModule = ({ profile, onUpdated }) => {
         toast.success('Avatar image uploaded successfully!');
       }
     } catch (err) {
-      toast.error('Failed to upload image. Please check file format.');
+      toast.error(getApiErrorMessage(err, 'Could not upload this image. Check its format and try again.'));
     } finally {
       setUploading(false);
     }
@@ -51,14 +52,8 @@ const ProfileModule = ({ profile, onUpdated }) => {
 
   const handleDeleteAvatar = async () => {
     if (!formData.avatar) return;
-    try {
-      await deleteUploadedFile({ url: formData.avatar });
-      setFormData((prev) => ({ ...prev, avatar: '/designer_headshot.jpg' }));
-      toast.success('Avatar reset to default.');
-    } catch (err) {
-      setFormData((prev) => ({ ...prev, avatar: '/designer_headshot.jpg' }));
-      toast.info('Avatar set to reference default.');
-    }
+    setFormData((prev) => ({ ...prev, avatar: '/designer_headshot.jpg' }));
+    toast.info('Default photo selected. Save profile changes to apply it.');
   };
 
   const handleSubmit = async (e) => {
@@ -71,7 +66,7 @@ const ProfileModule = ({ profile, onUpdated }) => {
         if (onUpdated) onUpdated();
       }
     } catch (err) {
-      toast.error('Failed to save profile.');
+      toast.error(getApiErrorMessage(err, 'Could not save profile changes.'));
     } finally {
       setSaving(false);
     }
@@ -93,7 +88,7 @@ const ProfileModule = ({ profile, onUpdated }) => {
 
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploading}
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-black text-white hover:bg-stone-800 text-xs font-semibold shadow-xs disabled:opacity-50 transition-all cursor-pointer"
         >
           <Save className="w-4 h-4" />
@@ -111,7 +106,7 @@ const ProfileModule = ({ profile, onUpdated }) => {
 
             <div className="relative w-44 h-52 mx-auto rounded-2xl overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center group shadow-xs">
               <img
-                src={formData.avatar || '/designer_headshot.jpg'}
+                src={resolveAssetUrl(formData.avatar || '/designer_headshot.jpg')}
                 alt="Profile Preview"
                 className="w-full h-full object-contain object-bottom"
                 onError={(e) => {

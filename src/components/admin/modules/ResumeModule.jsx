@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { updateProfile, uploadFile, deleteUploadedFile } from '../../../api';
 import { useToast } from '../../ui/Toast';
 import { Save, Upload, Trash2, FileText, Download, ExternalLink, Eye, CheckCircle2, AlertCircle } from 'lucide-react';
+import { getApiErrorMessage, resolveAssetUrl } from '../../../api/client';
 
 const ResumeModule = ({ profile, onUpdated }) => {
   const toast = useToast();
@@ -30,7 +31,7 @@ const ResumeModule = ({ profile, onUpdated }) => {
         if (onUpdated) onUpdated();
       }
     } catch (err) {
-      toast.error('Failed to upload resume file.');
+      toast.error(getApiErrorMessage(err, 'Could not upload the resume PDF.'));
     } finally {
       setUploading(false);
     }
@@ -84,7 +85,7 @@ const ResumeModule = ({ profile, onUpdated }) => {
 
         <button
           onClick={handleManualSave}
-          disabled={saving}
+          disabled={saving || uploading}
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-black text-white hover:bg-stone-800 text-xs font-semibold shadow-xs disabled:opacity-50 transition-all cursor-pointer"
         >
           <Save className="w-4 h-4" />
@@ -116,7 +117,7 @@ const ResumeModule = ({ profile, onUpdated }) => {
               {resumeUrl && (
                 <div className="flex items-center gap-2 pt-2 border-t border-stone-200">
                   <a
-                    href={resumeUrl}
+                    href={resolveAssetUrl(resumeUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-black hover:border-black transition-all"
@@ -177,7 +178,7 @@ const ResumeModule = ({ profile, onUpdated }) => {
             </h4>
             {resumeUrl && (
               <a
-                href={resumeUrl}
+                href={resolveAssetUrl(resumeUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs font-mono text-stone-500 hover:text-black flex items-center gap-1"
@@ -191,7 +192,7 @@ const ResumeModule = ({ profile, onUpdated }) => {
           {resumeUrl ? (
             <div className="rounded-2xl overflow-hidden border border-stone-200 aspect-[4/5] bg-stone-100 flex items-center justify-center shadow-inner">
               <iframe
-                src={resumeUrl}
+                src={resolveAssetUrl(resumeUrl)}
                 title="Resume Preview"
                 className="w-full h-full border-none"
               />

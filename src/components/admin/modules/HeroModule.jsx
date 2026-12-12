@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { updateProfile } from '../../../api';
 import { useToast } from '../../ui/Toast';
 import { Save, Sparkles, Eye, ArrowUpRight, Globe, Layers, MapPin, CheckCircle2 } from 'lucide-react';
+import { resolveAssetUrl } from '../../../api/client';
 
 const HeroModule = ({ profile, onUpdated }) => {
   const toast = useToast();
@@ -118,7 +119,7 @@ const HeroModule = ({ profile, onUpdated }) => {
             <div className="md:col-span-4 flex justify-center">
               <div className="relative w-36 aspect-[4/5] rounded-2xl overflow-hidden bg-stone-100 border border-stone-200 shadow-md">
                 <img
-                  src={formData.avatar || '/designer_headshot.jpg'}
+                  src={resolveAssetUrl(formData.avatar || '/designer_headshot.jpg')}
                   alt="Avatar"
                   className="w-full h-full object-cover object-top"
                 />

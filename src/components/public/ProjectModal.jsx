@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight, CheckCircle2, X } from 'lucide-react';
+import { resolveAssetUrl } from '../../api/client';
 
 const ProjectModal = ({ isOpen, onClose, project }) => {
   if (!isOpen || !project) return null;
@@ -110,7 +111,7 @@ const ProjectModal = ({ isOpen, onClose, project }) => {
             <div className="space-y-6 pt-4">
               <div className="relative aspect-[16/9] rounded-[28px] overflow-hidden bg-stone-900 border border-stone-200 shadow-md">
                 <img
-                  src={images[0]}
+                  src={resolveAssetUrl(images[0])}
                   alt={project.title}
                   className="w-full h-full object-cover object-center"
                 />
@@ -135,7 +136,7 @@ const ProjectModal = ({ isOpen, onClose, project }) => {
                       key={idx}
                       className="relative aspect-[16/10] rounded-[24px] overflow-hidden bg-stone-900 border border-stone-200 shadow-xs"
                     >
-                      <img src={shot} alt={`Gallery ${idx}`} className="w-full h-full object-cover" />
+                      <img src={resolveAssetUrl(shot)} alt={`Gallery ${idx}`} className="w-full h-full object-cover" />
                     </div>
                   ))}
                 </div>

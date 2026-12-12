@@ -4,6 +4,7 @@ import { useToast } from '../../ui/Toast';
 import Modal from '../../ui/Modal';
 import ConfirmDialog from '../../ui/ConfirmDialog';
 import { Plus, Edit2, Trash2, Star, Upload } from 'lucide-react';
+import { getApiErrorMessage, resolveAssetUrl } from '../../../api/client';
 
 const TestimonialsModule = ({ testimonials, onUpdated }) => {
   const toast = useToast();
@@ -65,7 +66,7 @@ const TestimonialsModule = ({ testimonials, onUpdated }) => {
         toast.success('Avatar uploaded successfully!');
       }
     } catch (err) {
-      toast.error('Failed to upload image.');
+      toast.error(getApiErrorMessage(err, 'Could not upload this image. Check its format and try again.'));
     } finally {
       setUploadingAvatar(false);
     }
@@ -160,7 +161,7 @@ const TestimonialsModule = ({ testimonials, onUpdated }) => {
 
             <div className="flex items-center gap-3 pt-4 border-t border-stone-100">
               <img
-                src={t.avatar}
+                src={resolveAssetUrl(t.avatar)}
                 alt={t.name}
                 className="w-10 h-10 rounded-full object-cover border border-stone-200"
               />
@@ -286,7 +287,7 @@ const TestimonialsModule = ({ testimonials, onUpdated }) => {
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || uploadingAvatar}
               className="px-5 py-2 text-xs font-semibold rounded-xl bg-primary hover:bg-darkBrown text-warmBeige transition-colors shadow-sm"
             >
               {loading ? 'Saving...' : 'Save Testimonial'}

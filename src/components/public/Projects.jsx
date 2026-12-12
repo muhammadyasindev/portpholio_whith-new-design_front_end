@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Github, ExternalLink } from 'lucide-react';
 import ProjectModal from './ProjectModal';
+import { resolveAssetUrl } from '../../api/client';
 
 const filterTabs = ['All', 'Full Stack', 'Mobile App', 'Backend & APIs'];
 
@@ -101,7 +102,7 @@ const Projects = ({ projects = [] }) => {
                 
                 <div className="relative aspect-[16/10] rounded-[24px] overflow-hidden bg-stone-900 border border-stone-200/90 shadow-xs group-hover:shadow-xl transition-all duration-500">
                   <img
-                    src={project.thumbnail}
+                    src={resolveAssetUrl(project.thumbnail)}
                     alt={project.title}
                     className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 filter contrast-[1.03]"
                   />

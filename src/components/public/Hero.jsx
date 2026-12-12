@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Github, Linkedin, Globe, Instagram, Download, Sparkles, MapPin } from 'lucide-react';
+import { resolveAssetUrl } from '../../api/client';
 
 const Hero = ({ profile, settings }) => {
   const fullName = profile?.name || 'Muhammad Yasin';
@@ -11,8 +12,8 @@ const Hero = ({ profile, settings }) => {
     'I build modern, scalable and user-focused web and mobile applications, transforming ideas into powerful digital products.';
   const location = profile?.location || 'Balochistan, Pakistan';
   const availabilityStatus = profile?.availabilityStatus || 'Available for Freelance & Collaboration';
-  const avatarSrc = profile?.avatar || '/designer_headshot.jpg';
-  const resumeUrl = profile?.resumeUrl || '/uploads/Muhammad_Yasin_FullStack_Resume.pdf';
+  const avatarSrc = resolveAssetUrl(profile?.avatar || '/designer_headshot.jpg');
+  const resumeUrl = resolveAssetUrl(profile?.resumeUrl || '/uploads/Muhammad_Yasin_FullStack_Resume.pdf');
 
   const handleScrollTo = (id) => {
     const el = document.getElementById(id);

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { updateSettings, uploadFile, deleteUploadedFile } from '../../../api';
 import { useToast } from '../../ui/Toast';
 import { Save, Search, Upload, Trash2, Globe, Sparkles, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { getApiErrorMessage, resolveAssetUrl } from '../../../api/client';
 
 const SEOSettingsModule = ({ settings, onUpdated }) => {
   const toast = useToast();
@@ -40,7 +41,7 @@ const SEOSettingsModule = ({ settings, onUpdated }) => {
         toast.success('Open Graph social preview image uploaded!');
       }
     } catch (err) {
-      toast.error('Failed to upload social preview image.');
+      toast.error(getApiErrorMessage(err, 'Could not upload the social preview image.'));
     } finally {
       setUploadingOg(false);
     }
@@ -78,7 +79,7 @@ const SEOSettingsModule = ({ settings, onUpdated }) => {
 
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploadingOg}
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-black text-white hover:bg-stone-800 text-xs font-semibold shadow-xs disabled:opacity-50 transition-all cursor-pointer"
         >
           <Save className="w-4 h-4" />
@@ -205,7 +206,7 @@ const SEOSettingsModule = ({ settings, onUpdated }) => {
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="w-32 h-20 rounded-xl overflow-hidden bg-stone-200 border border-stone-300 shrink-0">
                 <img
-                  src={formData.ogImage || '/designer_headshot.jpg'}
+                  src={resolveAssetUrl(formData.ogImage || '/designer_headshot.jpg')}
                   alt="OG Preview"
                   className="w-full h-full object-cover"
                 />

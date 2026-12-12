@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveAssetUrl } from '../../../api/client';
 import {
   FolderGit2,
   Code2,
@@ -152,10 +153,10 @@ const OverviewModule = ({ portfolio, messages, setActiveTab }) => {
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <img
-                  src={
+                  src={resolveAssetUrl(
                     portfolio?.profile?.avatar ||
                     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop'
-                  }
+                  )}
                   alt="avatar"
                   className="w-12 h-12 rounded-full object-cover border border-stone-200"
                 />

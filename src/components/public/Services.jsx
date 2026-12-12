@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, X } from 'lucide-react';
+import { resolveAssetUrl } from '../../api/client';
 
 const defaultServiceList = [
   {
@@ -30,7 +31,7 @@ const defaultServiceList = [
 ];
 
 const Services = ({ services = [] }) => {
-  const [activeId, setActiveId] = useState('srv_1');
+  const [activeId, setActiveId] = useState(null);
 
   const displayServices =
     services.length > 0
@@ -38,7 +39,7 @@ const Services = ({ services = [] }) => {
           id: s._id || `srv_${idx + 1}`,
           title: (s.title || '').toUpperCase(),
           description: s.description || s.shortDescription || 'Crafting scalable solutions.',
-          image: defaultServiceList[idx % defaultServiceList.length]?.image
+          image: s.image || defaultServiceList[idx % defaultServiceList.length]?.image
         }))
       : defaultServiceList;
 
@@ -64,8 +65,8 @@ const Services = ({ services = [] }) => {
 
         
         <div className="space-y-4">
-          {displayServices.map((service) => {
-            const isActive = activeId === service.id;
+          {displayServices.map((service, idx) => {
+            const isActive = activeId === service.id || (activeId === null && idx === 0);
 
             return (
               <motion.div
@@ -91,14 +92,14 @@ const Services = ({ services = [] }) => {
                     <div className="flex items-center gap-6 self-stretch md:self-auto justify-between md:justify-end">
                       <div className="relative w-44 sm:w-56 h-28 sm:h-32 rounded-2xl overflow-hidden bg-stone-900 border border-stone-800 shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-500 shrink-0">
                         <img
-                          src={service.image}
+                          src={resolveAssetUrl(service.image)}
                           alt={service.title}
                           className="w-full h-full object-cover"
                         />
                       </div>
 
                       <button
-                        onClick={() => setActiveId(null)}
+                        onClick={() => setActiveId('')}
                         className="p-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white transition-colors cursor-pointer shrink-0"
                         title="Collapse"
                       >

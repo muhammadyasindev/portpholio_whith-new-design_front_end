@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
+import { resolveAssetUrl } from '../../api/client';
 
 const Testimonials = ({ testimonials }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -70,10 +71,10 @@ const Testimonials = ({ testimonials }) => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-6 border-t border-stone-200">
               <div className="flex items-center gap-4">
                 <img
-                  src={
+                  src={resolveAssetUrl(
                     current.avatar ||
                     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop'
-                  }
+                  )}
                   alt={current.name}
                   className="w-14 h-14 rounded-full object-cover border-2 border-warmBeige shadow-sm"
                 />

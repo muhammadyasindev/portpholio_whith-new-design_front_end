@@ -6,7 +6,7 @@ const PortfolioContext = createContext(null);
 
 export const PortfolioProvider = ({ children }) => {
   const [data, setData] = useState(initialPortfolioData);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchPortfolio = useCallback(async () => {
@@ -15,14 +15,53 @@ export const PortfolioProvider = ({ children }) => {
       if (res.data && res.data.success && res.data.data) {
         setData(res.data.data);
         setError(null);
+      } else {
+        throw new Error(res.data?.message || 'The portfolio API returned an invalid response.');
       }
     } catch (err) {
       console.warn('[PortfolioContext] Backend API sync note:', err.message);
+      setError(err);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
+  const refreshData = useCallback(async () => {
+    await fetchPortfolio();
+    if (typeof BroadcastChannel !== 'undefined') {
+      const channel = new BroadcastChannel('portfolio-data-updated');
+      channel.postMessage({ type: 'refresh' });
+      channel.close();
+    }
+  }, [fetchPortfolio]);
+
   useEffect(() => {
     fetchPortfolio();
+  }, [fetchPortfolio]);
+
+  useEffect(() => {
+    const channel = typeof BroadcastChannel !== 'undefined'
+      ? new BroadcastChannel('portfolio-data-updated')
+      : null;
+    const refreshWhenVisible = () => {
+      if (!document.hidden) fetchPortfolio();
+    };
+    const poll = window.setInterval(refreshWhenVisible, 15000);
+
+    if (channel) {
+      channel.onmessage = (event) => {
+        if (event.data?.type === 'refresh') fetchPortfolio();
+      };
+    }
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+
+    return () => {
+      window.clearInterval(poll);
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+      if (channel) channel.close();
+    };
   }, [fetchPortfolio]);
 
   useEffect(() => {
@@ -53,7 +92,7 @@ export const PortfolioProvider = ({ children }) => {
         settings: data?.settings,
         loading,
         error,
-        refreshData: fetchPortfolio
+        refreshData
       }}
     >
       {children}

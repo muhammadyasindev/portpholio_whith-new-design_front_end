@@ -13,6 +13,29 @@ const api = axios.create({
   }
 });
 
+export const resolveAssetUrl = (url) => {
+  if (typeof url !== 'string' || !url) {
+    return url;
+  }
+
+  if (url.startsWith('/uploads/')) {
+    return `${api.defaults.baseURL}${url}`;
+  }
+
+  if (
+    url.startsWith('https://res.cloudinary.com/') &&
+    url.includes('/image/upload/') &&
+    !url.includes('/f_auto,q_auto/')
+  ) {
+    return url.replace('/image/upload/', '/image/upload/f_auto,q_auto/');
+  }
+
+  return url;
+};
+
+export const getApiErrorMessage = (error, fallback) =>
+  error.response?.data?.message || error.message || fallback;
+
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('portfolio_admin_token');

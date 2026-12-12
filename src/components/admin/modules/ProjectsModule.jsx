@@ -4,6 +4,7 @@ import { useToast } from '../../ui/Toast';
 import Modal from '../../ui/Modal';
 import ConfirmDialog from '../../ui/ConfirmDialog';
 import { Plus, Edit2, Trash2, Search, ExternalLink, Github, Sparkles, Upload } from 'lucide-react';
+import { getApiErrorMessage, resolveAssetUrl } from '../../../api/client';
 
 const categories = ['Full Stack', 'Mobile App', 'Frontend', 'Backend'];
 
@@ -92,7 +93,7 @@ const ProjectsModule = ({ projects, onUpdated }) => {
         toast.success('Thumbnail image uploaded successfully!');
       }
     } catch (err) {
-      toast.error('Failed to upload image.');
+      toast.error(getApiErrorMessage(err, 'Could not upload this image. Check its format and try again.'));
     } finally {
       setUploadingThumb(false);
     }
@@ -213,7 +214,7 @@ const ProjectsModule = ({ projects, onUpdated }) => {
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <img
-                        src={p.thumbnail}
+                        src={resolveAssetUrl(p.thumbnail)}
                         alt={p.title}
                         className="w-12 h-9 rounded-lg object-cover border border-stone-200 bg-stone-100"
                       />
@@ -334,7 +335,7 @@ const ProjectsModule = ({ projects, onUpdated }) => {
             </div>
             {form.thumbnail && (
               <img
-                src={form.thumbnail}
+                src={resolveAssetUrl(form.thumbnail)}
                 alt="thumb preview"
                 className="mt-2 w-32 h-20 rounded-lg object-cover border border-stone-200"
               />
@@ -472,7 +473,7 @@ const ProjectsModule = ({ projects, onUpdated }) => {
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || uploadingThumb}
               className="px-5 py-2 text-xs font-semibold rounded-xl bg-primary hover:bg-darkBrown text-warmBeige transition-colors shadow-sm"
             >
               {loading ? 'Saving...' : 'Save Project'}

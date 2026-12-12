@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Briefcase, GraduationCap, ArrowUpRight } from 'lucide-react';
+import { resolveAssetUrl } from '../../api/client';
 
 const defaultExperiences = [
   {
@@ -160,7 +161,7 @@ const Experience = ({ experiences = [] }) => {
                   >
                     <div className="w-48 h-32 rounded-2xl overflow-hidden bg-stone-900 border border-stone-700 shadow-2xl rotate-2">
                       <img
-                        src={item.preview}
+                        src={resolveAssetUrl(item.preview)}
                         alt={item.organization}
                         className="w-full h-full object-cover"
                       />

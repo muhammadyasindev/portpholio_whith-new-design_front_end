@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { createService, updateService, deleteService } from '../../../api';
+import { createService, updateService, deleteService, uploadFile } from '../../../api';
 import { useToast } from '../../ui/Toast';
 import Modal from '../../ui/Modal';
 import ConfirmDialog from '../../ui/ConfirmDialog';
 import IconRenderer from '../../ui/IconRenderer';
-import { Plus, Edit2, Trash2, Check } from 'lucide-react';
+import { Plus, Edit2, Trash2, Check, Upload } from 'lucide-react';
+import { getApiErrorMessage, resolveAssetUrl } from '../../../api/client';
 
 const ServicesModule = ({ services, onUpdated }) => {
   const toast = useToast();
@@ -16,18 +17,21 @@ const ServicesModule = ({ services, onUpdated }) => {
   const [form, setForm] = useState({
     title: '',
     icon: 'Monitor',
+    image: '',
     shortDescription: '',
     description: '',
     deliverablesText: ''
   });
 
   const [loading, setLoading] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const handleOpenAdd = () => {
     setEditingService(null);
     setForm({
       title: '',
       icon: 'Monitor',
+      image: '',
       shortDescription: '',
       description: '',
       deliverablesText: ''
@@ -40,11 +44,30 @@ const ServicesModule = ({ services, onUpdated }) => {
     setForm({
       title: svc.title,
       icon: svc.icon || 'Monitor',
+      image: svc.image || '',
       shortDescription: svc.shortDescription || '',
       description: svc.description || '',
       deliverablesText: (svc.deliverables || []).join('\n')
     });
     setModalOpen(true);
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploadingImage(true);
+      const res = await uploadFile(file);
+      if (res.data.success && res.data.url) {
+        setForm((prev) => ({ ...prev, image: res.data.url }));
+        toast.success('Service image uploaded successfully.');
+      }
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Could not upload the service image.'));
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -59,6 +82,7 @@ const ServicesModule = ({ services, onUpdated }) => {
       const payload = {
         title: form.title,
         icon: form.icon,
+        image: form.image,
         shortDescription: form.shortDescription || form.description.slice(0, 100),
         description: form.description,
         deliverables
@@ -200,6 +224,30 @@ const ServicesModule = ({ services, onUpdated }) => {
             />
           </div>
 
+          <div className="space-y-2">
+            <label className="block text-xs font-mono uppercase text-stone-600 font-semibold mb-1">
+              Service Card Image
+            </label>
+            {form.image && (
+              <img
+                src={resolveAssetUrl(form.image)}
+                alt="Service preview"
+                className="w-full h-36 rounded-xl object-cover border border-stone-200"
+              />
+            )}
+            <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-stone-300 bg-stone-50 text-xs font-semibold text-primary cursor-pointer disabled:opacity-60">
+              <Upload className="w-3.5 h-3.5" />
+              <span>{uploadingImage ? 'Uploading...' : 'Upload or Replace Image'}</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                disabled={uploadingImage}
+                className="hidden"
+              />
+            </label>
+          </div>
+
           <div>
             <label className="block text-xs font-mono uppercase text-stone-600 font-semibold mb-1">
               Detailed Description *
@@ -237,7 +285,7 @@ const ServicesModule = ({ services, onUpdated }) => {
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || uploadingImage}
               className="px-5 py-2 text-xs font-semibold rounded-xl bg-primary hover:bg-darkBrown text-warmBeige transition-colors shadow-sm"
             >
               {loading ? 'Saving...' : 'Save Service'}

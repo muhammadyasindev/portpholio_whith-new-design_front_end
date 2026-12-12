@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { updateProject, uploadFile, deleteUploadedFile } from '../../../api';
+import { updateProject, uploadFile } from '../../../api';
 import { useToast } from '../../ui/Toast';
 import { Save, Plus, Trash2, Upload, Image, Sparkles, ExternalLink, CheckCircle } from 'lucide-react';
+import { getApiErrorMessage, resolveAssetUrl } from '../../../api/client';
 
 const CaseStudiesModule = ({ projects = [], onUpdated }) => {
   const toast = useToast();
@@ -64,18 +65,13 @@ const CaseStudiesModule = ({ projects = [], onUpdated }) => {
       }));
       toast.success(`${newUrls.length} screenshot(s) added to project gallery!`);
     } catch (err) {
-      toast.error('Failed to upload some gallery images.');
+      toast.error(getApiErrorMessage(err, 'Could not upload the selected gallery images.'));
     } finally {
       setUploadingGallery(false);
     }
   };
 
   const handleDeleteScreenshot = async (idx) => {
-    const targetUrl = form.screenshots[idx];
-    try {
-      await deleteUploadedFile({ url: targetUrl });
-    } catch (e) {
-    }
     setForm((prev) => ({
       ...prev,
       screenshots: prev.screenshots.filter((_, i) => i !== idx)
@@ -129,7 +125,7 @@ const CaseStudiesModule = ({ projects = [], onUpdated }) => {
 
         <button
           onClick={handleSubmit}
-          disabled={saving || !selectedProjectId}
+          disabled={saving || uploadingGallery || !selectedProjectId}
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-black text-white hover:bg-stone-800 text-xs font-semibold shadow-xs disabled:opacity-50 transition-all cursor-pointer"
         >
           <Save className="w-4 h-4" />
@@ -284,7 +280,7 @@ const CaseStudiesModule = ({ projects = [], onUpdated }) => {
                   key={idx}
                   className="relative rounded-xl overflow-hidden border border-stone-200 group aspect-[4/3] bg-stone-100"
                 >
-                  <img src={shot} alt="Screenshot" className="w-full h-full object-cover" />
+                  <img src={resolveAssetUrl(shot)} alt="Screenshot" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <button
                       type="button"
