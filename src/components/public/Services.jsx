@@ -3,45 +3,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, X } from 'lucide-react';
 import { resolveAssetUrl } from '../../api/client';
 
-const defaultServiceList = [
-  {
-    id: 'srv_1',
-    title: 'UIUX DESIGN',
-    description: 'Designing clear and scalable interfaces for dashboards, mobile apps, and websites.',
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop'
-  },
-  {
-    id: 'srv_2',
-    title: 'WEB DESIGN & DEV',
-    description: 'Engineering responsive, modern web applications built on React, Next.js, and high-performance backends.',
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800&auto=format&fit=crop'
-  },
-  {
-    id: 'srv_3',
-    title: 'BRANDING',
-    description: 'Crafting coherent digital visual identities, typography guidelines, and design systems.',
-    image: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?q=80&w=800&auto=format&fit=crop'
-  },
-  {
-    id: 'srv_4',
-    title: 'MOTIONS & ANIMATIONS',
-    description: 'Elevating digital interfaces with fluid 60fps micro-interactions, scroll choreographies, and transitions.',
-    image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=800&auto=format&fit=crop'
-  }
-];
-
 const Services = ({ services = [] }) => {
   const [activeId, setActiveId] = useState(null);
 
-  const displayServices =
-    services.length > 0
-      ? services.map((s, idx) => ({
-          id: s._id || `srv_${idx + 1}`,
-          title: (s.title || '').toUpperCase(),
-          description: s.description || s.shortDescription || 'Crafting scalable solutions.',
-          image: s.image || defaultServiceList[idx % defaultServiceList.length]?.image
-        }))
-      : defaultServiceList;
+  const displayServices = services.map((service, index) => ({
+    id: service._id || `service-${index}`,
+    title: (service.title || '').toUpperCase(),
+    description: service.description || service.shortDescription || '',
+    image: service.image || ''
+  }));
 
   return (
     <section id="services" className="relative py-24 md:py-32 bg-white select-none border-t border-stone-200/80">
@@ -90,13 +60,15 @@ const Services = ({ services = [] }) => {
 
                     
                     <div className="flex items-center gap-6 self-stretch md:self-auto justify-between md:justify-end">
-                      <div className="relative w-44 sm:w-56 h-28 sm:h-32 rounded-2xl overflow-hidden bg-stone-900 border border-stone-800 shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-500 shrink-0">
-                        <img
-                          src={resolveAssetUrl(service.image)}
-                          alt={service.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
+                      {service.image && (
+                        <div className="relative w-44 sm:w-56 h-28 sm:h-32 rounded-2xl overflow-hidden bg-stone-900 border border-stone-800 shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-500 shrink-0">
+                          <img
+                            src={resolveAssetUrl(service.image)}
+                            alt={service.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
 
                       <button
                         onClick={() => setActiveId('')}

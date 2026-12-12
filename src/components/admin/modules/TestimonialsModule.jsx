@@ -32,7 +32,7 @@ const TestimonialsModule = ({ testimonials, onUpdated }) => {
       name: '',
       designation: '',
       company: '',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop',
+      avatar: '',
       rating: 5,
       content: '',
       project: ''

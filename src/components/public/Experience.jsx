@@ -3,71 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Briefcase, GraduationCap, ArrowUpRight } from 'lucide-react';
 import { resolveAssetUrl } from '../../api/client';
 
-const defaultExperiences = [
-  {
-    _id: 'exp_01',
-    organization: 'Kumpin Studio',
-    title: 'Senior Full Stack Specialist',
-    period: 'Nov 2024 — Present',
-    preview: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600&auto=format&fit=crop',
-    type: 'experience',
-  },
-  {
-    _id: 'exp_02',
-    organization: 'Mikan Team',
-    title: 'Lead Web & Mobile Engineer',
-    period: 'Aug 2023 — Oct 2024',
-    preview: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600&auto=format&fit=crop',
-    type: 'experience',
-  },
-  {
-    _id: 'exp_03',
-    organization: 'Microsoft (Contract)',
-    title: 'Full Stack Frontend Architect',
-    period: 'Jan 2022 — Aug 2023',
-    preview: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600&auto=format&fit=crop',
-    type: 'experience',
-  },
-  {
-    _id: 'exp_04',
-    organization: 'CloudCraft Solutions',
-    title: 'Backend & API Developer',
-    period: 'Mar 2020 — Dec 2021',
-    preview: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?q=80&w=600&auto=format&fit=crop',
-    type: 'experience',
-  },
-];
-
-const defaultEducations = [
-  {
-    _id: 'edu_01',
-    organization: 'University of Engineering & Technology',
-    title: 'Bachelor of Science in Computer Science',
-    period: '2018 — 2022',
-    type: 'education',
-  },
-  {
-    _id: 'edu_02',
-    organization: 'Full Stack Development Certification',
-    title: 'Meta Professional Developer Specialization',
-    period: '2022',
-    type: 'education',
-  },
-];
-
-const Experience = ({ experiences = [] }) => {
+const Experience = ({ experiences = [], about }) => {
   const [activeTab, setActiveTab] = useState('experience');
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
-  const workList =
-    experiences.filter((e) => (e.type || 'experience') === 'experience').length > 0
-      ? experiences.filter((e) => (e.type || 'experience') === 'experience')
-      : defaultExperiences;
-
-  const eduList =
-    experiences.filter((e) => e.type === 'education').length > 0
-      ? experiences.filter((e) => e.type === 'education')
-      : defaultEducations;
+  const workList = experiences.filter((e) => (e.type || 'experience') === 'experience');
+  const eduList = experiences.filter((e) => e.type === 'education');
+  const years = about?.stats?.find((stat) => /years?/i.test(stat.label || ''))?.value;
 
   const displayList = activeTab === 'experience' ? workList : eduList;
 
@@ -90,9 +32,11 @@ const Experience = ({ experiences = [] }) => {
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight font-sans flex items-center gap-1.5">
               <span className="text-stone-500 font-light">/</span>EXPERIENCE & CAREER
             </h2>
-            <p className="text-sm md:text-base text-stone-400 font-normal mt-2">
-              05+ years of verified software engineering, enterprise delivery, and architectural milestones.
-            </p>
+            {years && (
+              <p className="text-sm md:text-base text-stone-400 font-normal mt-2">
+                {years} of professional experience.
+              </p>
+            )}
           </div>
 
           
@@ -142,6 +86,11 @@ const Experience = ({ experiences = [] }) => {
                 <p className="text-xs sm:text-sm text-stone-400 font-normal">
                   {item.title || item.degree}
                 </p>
+                {item.description && (
+                  <p className="max-w-2xl text-xs sm:text-sm text-stone-400 leading-relaxed pt-2">
+                    {item.description}
+                  </p>
+                )}
               </div>
 
               

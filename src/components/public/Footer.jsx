@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, Github, Linkedin, Twitter, Globe, Instagram, ShieldCheck } from 'lucide-react';
+import { ArrowUp, Github, Linkedin, Twitter, Instagram } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Footer = ({ profile, settings }) => {
@@ -8,6 +8,12 @@ const Footer = ({ profile, settings }) => {
   };
 
   const socialLinks = settings?.socialLinks || {};
+  const socials = [
+    { href: socialLinks.github, label: 'GitHub', Icon: Github },
+    { href: socialLinks.linkedin, label: 'LinkedIn', Icon: Linkedin },
+    { href: socialLinks.twitter, label: 'Twitter', Icon: Twitter },
+    { href: socialLinks.instagram, label: 'Instagram', Icon: Instagram }
+  ].filter((social) => social.href);
 
   return (
     <footer className="bg-black text-white pt-24 pb-12 border-t border-stone-900">
@@ -39,24 +45,24 @@ const Footer = ({ profile, settings }) => {
 
           <div className="space-y-3">
             <h4 className="font-bold text-white text-base">
-              {profile?.name || 'Muhammad Yasin'}
+              {profile?.name}
             </h4>
             <p className="leading-relaxed">
-              {profile?.designation || 'Full Stack Web & App Developer'}. Based in {profile?.location || 'Balochistan, Pakistan'}.
+              {[profile?.designation, profile?.location].filter(Boolean).join('. Based in ')}
             </p>
-            <div className="pt-2">
+            {profile?.availabilityStatus && <div className="pt-2">
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-900 text-[11px] font-mono text-emerald-400 border border-stone-800">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Available for New Work
+                {profile?.availabilityStatus}
               </span>
-            </div>
+            </div>}
           </div>
 
 
           <div className="space-y-2.5">
             <h5 className="font-mono uppercase text-white font-semibold">Explore</h5>
             <p><a href="#home" className="hover:text-white transition-colors">Home</a></p>
-            <p><a href="#projects" className="hover:text-white transition-colors">Selected Works [40]</a></p>
+            <p><a href="#projects" className="hover:text-white transition-colors">Selected Works</a></p>
             <p><a href="#services" className="hover:text-white transition-colors">Capabilities & Services</a></p>
             <p><a href="#experience" className="hover:text-white transition-colors">Career Timeline</a></p>
             <p><a href="#contact" className="hover:text-white transition-colors">Contact Inquiry</a></p>
@@ -65,9 +71,9 @@ const Footer = ({ profile, settings }) => {
 
           <div className="space-y-2.5">
             <h5 className="font-mono uppercase text-white font-semibold">Contact Direct</h5>
-            <p className="text-white font-medium">{profile?.email || 'contact@yasinportfolio.dev'}</p>
-            <p>{profile?.phone || '+92 312 3456789'}</p>
-            <p>{profile?.location || 'Balochistan, Pakistan'}</p>
+            {profile?.email && <p className="text-white font-medium">{profile.email}</p>}
+            {profile?.phone && <p>{profile.phone}</p>}
+            {profile?.location && <p>{profile.location}</p>}
             {profile?.resumeUrl && (
               <p className="pt-2">
                 <a
@@ -87,45 +93,18 @@ const Footer = ({ profile, settings }) => {
           <div className="space-y-3">
             <h5 className="font-mono uppercase text-white font-semibold">Socials</h5>
             <div className="flex flex-wrap gap-2">
-              <a
-                href="https://dribbble.com/shots/26995447-Personal-Portfolio-Website-Animations"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-full bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-white transition-colors"
-                title="Dribbble"
-              >
-                <Globe className="w-4 h-4" />
-              </a>
-
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-full bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-white transition-colors"
-                title="Instagram"
-              >
-                <Instagram className="w-4 h-4" />
-              </a>
-
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-full bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-white transition-colors"
-                title="LinkedIn"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-full bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-white transition-colors"
-                title="GitHub"
-              >
-                <Github className="w-4 h-4" />
-              </a>
+              {socials.map(({ href, label, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2.5 rounded-full bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-white transition-colors"
+                  title={label}
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
             </div>
           </div>
         </div>
@@ -138,7 +117,7 @@ const Footer = ({ profile, settings }) => {
             className="hover:text-stone-300 transition-colors cursor-pointer group"
             title="Admin Panel"
           >
-            &copy; {new Date().getFullYear()} {profile?.name || 'Muhammad Yasin'}.{' '}
+            &copy; {new Date().getFullYear()} {profile?.name}.{' '}
             <span className="underline underline-offset-4 decoration-stone-600 group-hover:decoration-stone-300 group-hover:text-white transition-colors">
               All rights reserved.
             </span>

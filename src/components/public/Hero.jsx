@@ -3,9 +3,10 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Github, Linkedin, Globe, Instagram, Download, Sparkles, MapPin } from 'lucide-react';
 import { resolveAssetUrl } from '../../api/client';
 
-const Hero = ({ profile, settings }) => {
+const Hero = ({ profile, about, settings }) => {
   const fullName = profile?.name || 'Muhammad Yasin';
   const designation = profile?.designation || 'Full Stack Web & App Developer';
+  const heroBadgeText = profile?.heroBadgeText || designation;
   const headline = profile?.headline || 'Building Digital Experiences That Make a Difference.';
   const shortIntro =
     profile?.shortIntro ||
@@ -14,6 +15,24 @@ const Hero = ({ profile, settings }) => {
   const availabilityStatus = profile?.availabilityStatus || 'Available for Freelance & Collaboration';
   const avatarSrc = resolveAssetUrl(profile?.avatar || '/designer_headshot.jpg');
   const resumeUrl = resolveAssetUrl(profile?.resumeUrl || '/uploads/Muhammad_Yasin_FullStack_Resume.pdf');
+  const stats = Array.isArray(about?.stats) ? about.stats : [];
+  const experienceStat = stats.find((stat) => /years?/i.test(stat.label || ''));
+  const projectsStat = stats.find((stat) => /projects?/i.test(stat.label || ''));
+  const yearsValue = experienceStat?.value || (
+    Number.isFinite(Number(profile?.yearsOfExperience))
+      ? `${String(profile.yearsOfExperience).padStart(2, '0')}+`
+      : ''
+  );
+  const projectsValue = projectsStat?.value || (
+    Number.isFinite(Number(profile?.completedProjects)) ? `${profile.completedProjects}+` : ''
+  );
+  const socialLinks = settings?.socialLinks || {};
+  const socialProfiles = [
+    { href: socialLinks.github, label: 'GitHub Profile', Icon: Github },
+    { href: socialLinks.linkedin, label: 'LinkedIn Profile', Icon: Linkedin },
+    { href: socialLinks.twitter, label: 'Twitter Profile', Icon: Globe },
+    { href: socialLinks.instagram, label: 'Instagram Profile', Icon: Instagram }
+  ].filter((link) => link.href);
 
   const handleScrollTo = (id) => {
     const el = document.getElementById(id);
@@ -70,9 +89,8 @@ const Hero = ({ profile, settings }) => {
                 transition={{ duration: 0.7, delay: 0.15 }}
                 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-black tracking-tight leading-[1.08] font-sans"
               >
-                Building Digital Experiences <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-black via-stone-800 to-stone-500">
-                  That Make a Difference.
+                  {headline}
                 </span>
               </motion.h1>
             </div>
@@ -137,48 +155,24 @@ const Hero = ({ profile, settings }) => {
               <div className="flex items-center gap-3">
                 <span className="text-xs font-mono text-stone-400 font-medium">CONNECT:</span>
                 <div className="flex items-center gap-2">
-                  <a
-                    href="https://github.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="p-2.5 rounded-full border border-stone-200 bg-white hover:border-black text-stone-700 hover:text-black transition-all shadow-xs"
-                    aria-label="GitHub Profile"
-                  >
-                    <Github className="w-4 h-4" />
-                  </a>
-                  <a
-                    href="https://linkedin.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="p-2.5 rounded-full border border-stone-200 bg-white hover:border-black text-stone-700 hover:text-black transition-all shadow-xs"
-                    aria-label="LinkedIn Profile"
-                  >
-                    <Linkedin className="w-4 h-4" />
-                  </a>
-                  <a
-                    href="https://dribbble.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="p-2.5 rounded-full border border-stone-200 bg-white hover:border-black text-stone-700 hover:text-black transition-all shadow-xs"
-                    aria-label="Dribbble Portfolio"
-                  >
-                    <Globe className="w-4 h-4" />
-                  </a>
-                  <a
-                    href="https://instagram.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="p-2.5 rounded-full border border-stone-200 bg-white hover:border-black text-stone-700 hover:text-black transition-all shadow-xs"
-                    aria-label="Instagram Profile"
-                  >
-                    <Instagram className="w-4 h-4" />
-                  </a>
+                  {socialProfiles.map(({ href, label, Icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-2.5 rounded-full border border-stone-200 bg-white hover:border-black text-stone-700 hover:text-black transition-all shadow-xs"
+                      aria-label={label}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </a>
+                  ))}
                 </div>
               </div>
 
               <div className="flex items-center gap-2 text-xs font-mono text-stone-500">
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span>React • Next.js • Node.js • React Native • Cloud</span>
+                <span>{heroBadgeText}</span>
               </div>
             </motion.div>
 
@@ -208,7 +202,7 @@ const Hero = ({ profile, settings }) => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-7 sm:p-8 text-white">
                   <p className="text-[11px] font-mono tracking-wider uppercase text-emerald-400 font-semibold flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    Full Stack Architect
+                    {heroBadgeText}
                   </p>
                   <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 text-white">
                     {fullName}
@@ -220,7 +214,7 @@ const Hero = ({ profile, settings }) => {
               </div>
 
 
-              <motion.div
+              {yearsValue && <motion.div
                 initial={{ opacity: 0, scale: 0.8, x: -20 }}
                 animate={{ opacity: 1, scale: 1, x: 0, y: [0, -6, 0] }}
                 transition={{
@@ -232,16 +226,16 @@ const Hero = ({ profile, settings }) => {
                 className="absolute -top-4 -left-6 bg-white/95 backdrop-blur-md border border-stone-200/90 rounded-2xl p-4 shadow-xl hidden sm:flex items-center gap-3.5 z-20"
               >
                 <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center font-bold text-sm">
-                  05+
+                  {yearsValue}
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-black">Years Experience</p>
+                  <p className="text-xs font-bold text-black">{experienceStat?.label || 'Years Experience'}</p>
                   <p className="text-[11px] text-stone-500 font-mono">Production Engineering</p>
                 </div>
-              </motion.div>
+              </motion.div>}
 
 
-              <motion.div
+              {projectsValue && <motion.div
                 initial={{ opacity: 0, scale: 0.8, x: 20 }}
                 animate={{ opacity: 1, scale: 1, x: 0, y: [0, 6, 0] }}
                 transition={{
@@ -256,10 +250,10 @@ const Hero = ({ profile, settings }) => {
                   ✓
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-black">45+ Projects Delivered</p>
+                  <p className="text-xs font-bold text-black">{projectsValue} {projectsStat?.label || 'Projects Delivered'}</p>
                   <p className="text-[11px] text-stone-500 font-mono">Web, Mobile & Cloud</p>
                 </div>
-              </motion.div>
+              </motion.div>}
 
             </motion.div>
           </div>

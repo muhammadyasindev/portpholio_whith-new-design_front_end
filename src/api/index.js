@@ -5,6 +5,7 @@ export const submitContactMessage = (data) => api.post('/api/contact', data);
 export const getSingleProject = (idOrSlug) => api.get(`/api/projects/${idOrSlug}`);
 
 export const loginAdmin = (credentials) => api.post('/api/auth/login', credentials);
+export const logoutAdmin = () => api.post('/api/auth/logout');
 export const getAdminMe = () => api.get('/api/auth/me');
 export const updateAdminPassword = (data) => api.put('/api/auth/password', data);
 

@@ -16,6 +16,7 @@ import {
   FileCode,
   Palette,
   Search,
+  Settings,
   ExternalLink,
   LogOut
 } from 'lucide-react';
@@ -62,7 +63,8 @@ export const navSections = [
     group: 'SYSTEM & DESIGN',
     items: [
       { id: 'theme', label: '16. Theme Settings', icon: Palette },
-      { id: 'seo', label: '17. SEO Settings', icon: Search }
+      { id: 'seo', label: '17. SEO Settings', icon: Search },
+      { id: 'settings', label: '18. Settings & Security', icon: Settings }
     ]
   }
 ];

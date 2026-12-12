@@ -67,18 +67,18 @@ const HomePage = () => {
       <Navbar
         profile={profile}
         settings={settings}
-        projectsCount={projects?.length || 45}
-        servicesCount={services?.length || 7}
+        projectsCount={projects?.length ?? 0}
+        servicesCount={services?.length ?? 0}
       />
 
       
       <main>
-        <Hero profile={profile} settings={settings} />
+        <Hero profile={profile} about={about} settings={settings} />
         <About about={about} profile={profile} />
         <Skills skills={skills} />
         <Projects projects={projects} />
         <Services services={services} />
-        <Experience experiences={experiences} />
+        <Experience experiences={experiences} about={about} />
         
         <Contact profile={profile} settings={settings} />
       </main>

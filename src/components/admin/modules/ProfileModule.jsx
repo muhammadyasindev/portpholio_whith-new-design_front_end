@@ -17,8 +17,8 @@ const ProfileModule = ({ profile, onUpdated }) => {
     isAvailable: profile?.isAvailable ?? true,
     avatar: profile?.avatar || '/designer_headshot.jpg',
     resumeUrl: profile?.resumeUrl || '',
-    yearsOfExperience: profile?.yearsOfExperience || 5,
-    completedProjects: profile?.completedProjects || 45
+    yearsOfExperience: profile?.yearsOfExperience ?? 5,
+    completedProjects: profile?.completedProjects ?? 45
   });
 
   const [saving, setSaving] = useState(false);

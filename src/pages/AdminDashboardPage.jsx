@@ -22,6 +22,7 @@ import SocialLinksModule from '../components/admin/modules/SocialLinksModule';
 import ResumeModule from '../components/admin/modules/ResumeModule';
 import ThemeSettingsModule from '../components/admin/modules/ThemeSettingsModule';
 import SEOSettingsModule from '../components/admin/modules/SEOSettingsModule';
+import SettingsModule from '../components/admin/modules/SettingsModule';
 
 const tabTitles = {
   overview: 'Module 01: Dashboard Overview',
@@ -40,7 +41,8 @@ const tabTitles = {
   social: 'Module 14: Social Links',
   resume: 'Module 15: Resume Management',
   theme: 'Module 16: Theme Settings',
-  seo: 'Module 17: SEO Settings'
+  seo: 'Module 17: SEO Settings',
+  settings: 'Module 18: Settings & Security'
 };
 
 const AdminDashboardPage = () => {
@@ -122,6 +124,7 @@ const AdminDashboardPage = () => {
           {activeTab === 'about' && (
             <AboutModule
               about={portfolio?.about}
+              profile={portfolio?.profile}
               onUpdated={handleDataRefresh}
             />
           )}
@@ -225,6 +228,13 @@ const AdminDashboardPage = () => {
           
           {activeTab === 'seo' && (
             <SEOSettingsModule
+              settings={portfolio?.settings}
+              onUpdated={handleDataRefresh}
+            />
+          )}
+
+          {activeTab === 'settings' && (
+            <SettingsModule
               settings={portfolio?.settings}
               onUpdated={handleDataRefresh}
             />

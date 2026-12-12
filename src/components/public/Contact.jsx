@@ -6,6 +6,28 @@ import { useToast } from '../ui/Toast';
 
 const Contact = ({ profile, settings }) => {
   const toast = useToast();
+  const contactDetails = [
+    profile?.location && (
+      <span className="flex items-center gap-1.5 text-stone-600">
+        <MapPin className="w-3.5 h-3.5 text-stone-400" />
+        {profile.location}
+      </span>
+    ),
+    profile?.email && (
+      <a href={`mailto:${profile.email}`} className="hover:text-black transition-colors">
+        {profile.email}
+      </a>
+    ),
+    profile?.phone && (
+      <a
+        href={`tel:${profile.phone.replace(/[^\d+]/g, '')}`}
+        className="hover:text-black transition-colors flex items-center gap-1.5"
+      >
+        <Phone className="w-3.5 h-3.5" />
+        {profile.phone}
+      </a>
+    )
+  ].filter(Boolean);
   const [formOpen, setFormOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -63,7 +85,7 @@ const Contact = ({ profile, settings }) => {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-stone-200 text-xs font-medium text-black shadow-xs mb-8"
         >
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>{profile?.availabilityStatus || 'Available for New Project'}</span>
+          <span>{profile?.availabilityStatus}</span>
         </motion.div>
 
         
@@ -240,18 +262,13 @@ const Contact = ({ profile, settings }) => {
 
         
         <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-stone-400 font-mono pt-8 border-t border-stone-100 w-full">
-          <span className="flex items-center gap-1.5 text-stone-600">
-            <MapPin className="w-3.5 h-3.5 text-stone-400" />
-            {profile?.location || 'Balochistan, Pakistan'}
-          </span>
-          <span>·</span>
-          <a
-            href={`mailto:${profile?.email || 'contact@yasinportfolio.dev'}`}
-            className="hover:text-black transition-colors"
-          >
-            {profile?.email || 'contact@yasinportfolio.dev'}
-          </a>
-          <span>·</span>
+          {contactDetails.map((detail, index) => (
+            <React.Fragment key={index}>
+              {index > 0 && <span>·</span>}
+              {detail}
+            </React.Fragment>
+          ))}
+          {contactDetails.length > 0 && <span>·</span>}
           <span>Response time: &lt; 24h</span>
         </div>
 

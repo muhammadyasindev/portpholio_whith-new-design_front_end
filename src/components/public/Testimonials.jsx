@@ -70,14 +70,17 @@ const Testimonials = ({ testimonials }) => {
             
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-6 border-t border-stone-200">
               <div className="flex items-center gap-4">
-                <img
-                  src={resolveAssetUrl(
-                    current.avatar ||
-                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop'
-                  )}
-                  alt={current.name}
-                  className="w-14 h-14 rounded-full object-cover border-2 border-warmBeige shadow-sm"
-                />
+                {current.avatar ? (
+                  <img
+                    src={resolveAssetUrl(current.avatar)}
+                    alt={current.name}
+                    className="w-14 h-14 rounded-full object-cover border-2 border-warmBeige shadow-sm"
+                  />
+                ) : (
+                  <div className="w-14 h-14 rounded-full border-2 border-warmBeige shadow-sm bg-stone-200 text-primary flex items-center justify-center font-bold">
+                    {current.name?.charAt(0)?.toUpperCase()}
+                  </div>
+                )}
                 <div>
                   <h3 className="font-bold text-base text-primary leading-tight">
                     {current.name}

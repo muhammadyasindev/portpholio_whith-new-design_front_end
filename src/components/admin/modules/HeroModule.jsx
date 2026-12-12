@@ -10,6 +10,7 @@ const HeroModule = ({ profile, onUpdated }) => {
   const [formData, setFormData] = useState({
     name: profile?.name || 'Muhammad Yasin',
     designation: profile?.designation || 'Full Stack Web & App Developer',
+    heroBadgeText: profile?.heroBadgeText || profile?.designation || '',
     headline: profile?.headline || 'Building Digital Experiences That Make a Difference.',
     shortIntro:
       profile?.shortIntro ||
@@ -96,8 +97,7 @@ const HeroModule = ({ profile, onUpdated }) => {
                   {formData.designation}
                 </p>
                 <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight leading-snug mt-1">
-                  Building Digital Experiences <br />
-                  <span className="text-stone-500">That Make a Difference.</span>
+                  {formData.headline}
                 </h3>
               </div>
 
@@ -124,7 +124,7 @@ const HeroModule = ({ profile, onUpdated }) => {
                   className="w-full h-full object-cover object-top"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-3 text-white">
-                  <p className="text-[9px] font-mono text-emerald-400">Full Stack Engineer</p>
+                  <p className="text-[9px] font-mono text-emerald-400">{formData.heroBadgeText || formData.designation}</p>
                   <p className="text-xs font-bold">{formData.name}</p>
                 </div>
               </div>
@@ -168,6 +168,19 @@ const HeroModule = ({ profile, onUpdated }) => {
               required
               placeholder="e.g. Full Stack Web & App Developer"
               className="w-full px-4 py-2.5 text-xs rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-black/20 font-semibold"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono uppercase text-stone-600 font-semibold mb-1">
+              Hero Portrait Badge
+            </label>
+            <input
+              type="text"
+              name="heroBadgeText"
+              value={formData.heroBadgeText}
+              onChange={handleChange}
+              className="w-full px-4 py-2.5 text-xs rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-black/20"
             />
           </div>
 

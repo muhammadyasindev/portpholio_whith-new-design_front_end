@@ -1,11 +1,10 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { getFullPortfolio } from '../api';
-import { initialPortfolioData } from '../data/initialData';
 
 const PortfolioContext = createContext(null);
 
 export const PortfolioProvider = ({ children }) => {
-  const [data, setData] = useState(initialPortfolioData);
+  const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 

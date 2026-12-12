@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { updateSettings, updateAdminPassword } from '../../../api';
 import { useToast } from '../../ui/Toast';
-import { Save, Key, Globe, Share2, Palette } from 'lucide-react';
+import { Save, Key, Palette } from 'lucide-react';
+import { useAuth } from '../../../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 const SettingsModule = ({ settings, onUpdated }) => {
   const toast = useToast();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     siteTitle: settings?.siteTitle || '',
     siteTagline: settings?.siteTagline || '',
@@ -20,14 +24,15 @@ const SettingsModule = ({ settings, onUpdated }) => {
     }
   });
 
-  const [passwordForm, setPasswordForm] = useState({
+  const [credentialsForm, setCredentialsForm] = useState({
+    newUsername: '',
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
   });
 
   const [savingSettings, setSavingSettings] = useState(false);
-  const [savingPassword, setSavingPassword] = useState(false);
+  const [savingCredentials, setSavingCredentials] = useState(false);
 
   const handleSocialChange = (field, val) => {
     setFormData((prev) => ({
@@ -52,31 +57,44 @@ const SettingsModule = ({ settings, onUpdated }) => {
     }
   };
 
-  const handlePasswordSubmit = async (e) => {
+  const handleCredentialsSubmit = async (e) => {
     e.preventDefault();
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+    if (credentialsForm.newPassword !== credentialsForm.confirmPassword) {
       toast.error('New passwords do not match.');
       return;
     }
-    if (passwordForm.newPassword.length < 6) {
-      toast.error('Password must be at least 6 characters.');
+    if (!/^[a-zA-Z0-9._-]{3,32}$/.test(credentialsForm.newUsername.trim())) {
+      toast.error('Username must be 3–32 letters, numbers, dots, underscores, or hyphens.');
+      return;
+    }
+    if (
+      credentialsForm.newPassword.length < 12 ||
+      !/[a-z]/.test(credentialsForm.newPassword) ||
+      !/[A-Z]/.test(credentialsForm.newPassword) ||
+      !/[^A-Za-z0-9]/.test(credentialsForm.newPassword)
+    ) {
+      toast.error('Password must be at least 12 characters with uppercase, lowercase, and a symbol.');
       return;
     }
 
     try {
-      setSavingPassword(true);
+      setSavingCredentials(true);
       const res = await updateAdminPassword({
-        currentPassword: passwordForm.currentPassword,
-        newPassword: passwordForm.newPassword
+        currentPassword: credentialsForm.currentPassword,
+        newUsername: credentialsForm.newUsername,
+        newPassword: credentialsForm.newPassword,
+        confirmPassword: credentialsForm.confirmPassword
       });
       if (res.data.success) {
-        toast.success('Admin password updated successfully!');
-        setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        toast.success('Login credentials updated. Sign in again with your new username and password.');
+        setCredentialsForm({ newUsername: '', currentPassword: '', newPassword: '', confirmPassword: '' });
+        await logout();
+        navigate('/admin/login', { replace: true });
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update password.');
+      toast.error(err.response?.data?.message || 'Failed to update login credentials.');
     } finally {
-      setSavingPassword(false);
+      setSavingCredentials(false);
     }
   };
 
@@ -231,26 +249,55 @@ const SettingsModule = ({ settings, onUpdated }) => {
       </form>
 
       
-      <form onSubmit={handlePasswordSubmit} className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-sm space-y-5">
+      <form onSubmit={handleCredentialsSubmit} className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-sm space-y-5">
         <div>
           <h3 className="font-bold text-base text-primary flex items-center gap-2">
             <Key className="w-4 h-4 text-accent" />
-            <span>Update Master Admin Password</span>
+            <span>Security / Change Login Credentials</span>
           </h3>
           <p className="text-xs text-secondary mt-0.5">
-            Change credentials used to authenticate to /admin
+            Your current password is verified before new credentials are saved. All active sessions are invalidated.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-[11px] font-mono text-stone-600 font-semibold mb-1">
+              Current Username
+            </label>
+            <input
+              type="text"
+              value={user?.username || ''}
+              readOnly
+              className="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 bg-stone-100 text-stone-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-mono text-stone-600 font-semibold mb-1">
+              New Username
+            </label>
+            <input
+              type="text"
+              value={credentialsForm.newUsername}
+              onChange={(e) => setCredentialsForm({ ...credentialsForm, newUsername: e.target.value })}
+              minLength={3}
+              maxLength={32}
+              autoComplete="username"
+              required
+              className="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 bg-stone-50"
+            />
+          </div>
+
           <div>
             <label className="block text-[11px] font-mono text-stone-600 font-semibold mb-1">
               Current Password
             </label>
             <input
               type="password"
-              value={passwordForm.currentPassword}
-              onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+              value={credentialsForm.currentPassword}
+              onChange={(e) => setCredentialsForm({ ...credentialsForm, currentPassword: e.target.value })}
+              autoComplete="current-password"
               required
               className="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 bg-stone-50"
             />
@@ -262,8 +309,10 @@ const SettingsModule = ({ settings, onUpdated }) => {
             </label>
             <input
               type="password"
-              value={passwordForm.newPassword}
-              onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+              value={credentialsForm.newPassword}
+              onChange={(e) => setCredentialsForm({ ...credentialsForm, newPassword: e.target.value })}
+              minLength={12}
+              autoComplete="new-password"
               required
               className="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 bg-stone-50"
             />
@@ -275,8 +324,10 @@ const SettingsModule = ({ settings, onUpdated }) => {
             </label>
             <input
               type="password"
-              value={passwordForm.confirmPassword}
-              onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+              value={credentialsForm.confirmPassword}
+              onChange={(e) => setCredentialsForm({ ...credentialsForm, confirmPassword: e.target.value })}
+              minLength={12}
+              autoComplete="new-password"
               required
               className="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 bg-stone-50"
             />
@@ -286,10 +337,10 @@ const SettingsModule = ({ settings, onUpdated }) => {
         <div className="flex justify-end">
           <button
             type="submit"
-            disabled={savingPassword}
+            disabled={savingCredentials}
             className="px-5 py-2 text-xs font-semibold rounded-xl bg-stone-800 hover:bg-black text-white transition-colors"
           >
-            {savingPassword ? 'Updating...' : 'Update Password'}
+            {savingCredentials ? 'Saving...' : 'Save Credentials'}
           </button>
         </div>
       </form>
