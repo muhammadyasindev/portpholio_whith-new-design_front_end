@@ -1,9 +1,11 @@
 import axios from 'axios';
 
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
-const apiBaseUrl = configuredApiUrl
-  ? configuredApiUrl.replace(/\/+$/, '').replace(/(?:\/api)+$/, '')
-  : '';
+const apiBaseUrl = import.meta.env.PROD
+  ? ''
+  : configuredApiUrl
+    ? configuredApiUrl.replace(/\/+$/, '').replace(/(?:\/api)+$/, '')
+    : '';
 
 const api = axios.create({
   baseURL: apiBaseUrl,
@@ -15,7 +17,7 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (import.meta.env.PROD && !configuredApiUrl) {
-    const error = new Error('Frontend API configuration is missing. Set VITE_API_URL to the HTTPS Render API origin.');
+    const error = new Error('Frontend API configuration is missing. Set VITE_API_URL to "/" for the Vercel API proxy.');
     error.code = 'API_CONFIG_MISSING';
     return Promise.reject(error);
   }
