@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { getFullPortfolio } from '../api';
+import { getApiFailureMessage } from '../api/client';
 
 const PortfolioContext = createContext(null);
 
@@ -18,8 +19,9 @@ export const PortfolioProvider = ({ children }) => {
         throw new Error(res.data?.message || 'The portfolio API returned an invalid response.');
       }
     } catch (err) {
-      console.warn('[PortfolioContext] Backend API sync note:', err.message);
-      setError(err);
+      const message = getApiFailureMessage(err);
+      console.warn('[PortfolioContext] Backend API sync note:', message);
+      setError(new Error(message));
     } finally {
       setLoading(false);
     }

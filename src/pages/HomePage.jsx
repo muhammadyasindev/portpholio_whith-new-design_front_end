@@ -46,7 +46,7 @@ const HomePage = () => {
       <div className="min-h-screen bg-bg flex flex-col items-center justify-center p-6 text-center text-primary">
         <h2 className="text-xl font-bold mb-2">Unable to Load Portfolio Data</h2>
         <p className="text-xs text-secondary mb-4 max-w-sm">
-          Please verify that the backend API server is running on port 5000.
+          {error?.message || 'The portfolio API could not be reached. Please try again.'}
         </p>
         <button
           onClick={refreshData}

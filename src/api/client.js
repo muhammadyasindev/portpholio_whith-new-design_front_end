@@ -15,7 +15,9 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (import.meta.env.PROD && !configuredApiUrl) {
-    return Promise.reject(new Error('VITE_API_URL is not configured. Set it to the HTTPS origin of the Render API service.'));
+    const error = new Error('Frontend API configuration is missing. Set VITE_API_URL to the HTTPS Render API origin.');
+    error.code = 'API_CONFIG_MISSING';
+    return Promise.reject(error);
   }
   return config;
 });
@@ -42,6 +44,25 @@ export const resolveAssetUrl = (url) => {
 
 export const getApiErrorMessage = (error, fallback) =>
   error.response?.data?.message || error.message || fallback;
+
+export const getApiFailureMessage = (error) => {
+  if (error?.code === 'API_CONFIG_MISSING') {
+    return error.message;
+  }
+
+  if (!error?.response) {
+    if (error?.code === 'ERR_NETWORK' || error?.request) {
+      return 'Unable to reach the portfolio API. Check your network, CORS configuration, and Render service availability.';
+    }
+    return error?.message || 'Unable to connect to the portfolio API.';
+  }
+
+  const status = error.response.status;
+  const backendMessage = error.response.data?.message;
+  return backendMessage
+    ? `Portfolio API returned HTTP ${status}: ${backendMessage}`
+    : `Portfolio API returned HTTP ${status}.`;
+};
 
 api.interceptors.response.use(
   (response) => response,
