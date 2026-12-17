@@ -63,7 +63,7 @@ const AdminLoginPage = () => {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label className="block text-xs font-mono uppercase text-stone-600 font-semibold mb-1.5">
-                Admin Username
+                Admin Username or Email
               </label>
               <div className="relative">
                 <UserRound className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -73,7 +73,7 @@ const AdminLoginPage = () => {
                   onChange={(e) => setUsername(e.target.value)}
                   required
                   autoComplete="username"
-                  placeholder="Enter your username"
+                  placeholder="Enter your username or email"
                   className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-darkBrown/30 bg-stone-50/50"
                 />
               </div>

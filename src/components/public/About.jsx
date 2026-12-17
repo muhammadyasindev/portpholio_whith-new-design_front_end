@@ -142,7 +142,7 @@ const About = ({ about, profile }) => {
               >
                 <div className="w-12 h-12 rounded-xl bg-stone-50 border border-stone-200/80 flex items-center justify-center text-black group-hover:bg-black group-hover:text-white transition-colors duration-300 shrink-0">
                   <Icon className="w-5 h-5" />
-                </div>}
+                </div>
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-mono text-stone-400 font-semibold tracking-wider">
                     {item.tag}
@@ -157,7 +157,7 @@ const About = ({ about, profile }) => {
               </motion.div>
             );
           })}
-        </div>
+        </div>}
 
       </div>
     </section>

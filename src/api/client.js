@@ -1,17 +1,23 @@
 import axios from 'axios';
 
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
-
-if (import.meta.env.PROD && !configuredApiUrl) {
-  throw new Error('VITE_API_URL must be configured for the production frontend.');
-}
+const apiBaseUrl = configuredApiUrl
+  ? configuredApiUrl.replace(/\/+$/, '').replace(/(?:\/api)+$/, '')
+  : '';
 
 const api = axios.create({
-  baseURL: configuredApiUrl ? configuredApiUrl.replace(/\/+$/, '') : '',
+  baseURL: apiBaseUrl,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json'
   }
+});
+
+api.interceptors.request.use((config) => {
+  if (import.meta.env.PROD && !configuredApiUrl) {
+    return Promise.reject(new Error('VITE_API_URL is not configured. Set it to the HTTPS origin of the Render API service.'));
+  }
+  return config;
 });
 
 export const resolveAssetUrl = (url) => {
